@@ -1,0 +1,19 @@
+# Ultralytics BoT-SORT configuration tuned for UAV aerial video
+# Compensates for UAV / gimbal ego-motion via sparse optical flow GMC
+
+tracker_type: botsort
+track_high_thresh: 0.35
+track_low_thresh: 0.12
+new_track_thresh: 0.40
+track_buffer: 45
+match_thresh: 0.80
+fuse_score: True
+
+# Global Motion Compensation (critical for moving UAV camera!)
+gmc_method: sparseOptFlow
+
+# ReID thresholds (used when with_reid=True; our pipeline also adds locked-target appearance recovery)
+proximity_thresh: 0.5
+appearance_thresh: 0.25
+with_reid: False
+model: auto

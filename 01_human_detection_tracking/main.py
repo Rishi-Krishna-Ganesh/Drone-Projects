@@ -1,0 +1,16 @@
+"""Convenience top-level launcher (`python main.py ...`)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+# Ensure `src/` is importable without requiring editable install first
+_SRC = Path(__file__).resolve().parent / "src"
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
+from uav_human_tracker.cli import main
+
+if __name__ == "__main__":
+    raise SystemExit(main())

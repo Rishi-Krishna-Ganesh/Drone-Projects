@@ -1,0 +1,96 @@
+# Default configuration for AI-Based UAV Human Detection, Tracking & ArduPilot Telemetry Control
+
+video:
+  # Camera index ("0"), RTSP gimbal stream ("rtsp://192.168.144.25:8554/main.264"),
+  # UDP stream ("udp://@0.0.0.0:5600"), video file path, or "synthetic" for bench testing
+  source: "0"
+  width: 1280
+  height: 720
+  fps: 30.0
+  threaded: true
+
+detector:
+  # Supports COCO pretrained models (yolo11n.pt, yolo11s.pt, yolov8n.pt)
+  # or VisDrone aerial fine-tuned weights (runs/detect/visdrone_person/weights/best.pt)
+  model_path: "yolo11n.pt"
+  conf_thres: 0.30
+  iou_thres: 0.45
+  imgsz: 640
+  device: "auto"
+  person_classes: null  # Auto-detects 'person' (COCO) or 'pedestrian'/'people' (VisDrone)
+
+tracker:
+  # Options: "botsort" (Ultralytics BoT-SORT + sparse optical flow GMC),
+  #          "bytetrack", or "deepsort_kalman" (Kalman + Hungarian + Appearance Re-ID)
+  backend: "botsort"
+  tracker_yaml: "configs/botsort_aerial.yaml"
+  enable_reid_recovery: true
+  reid_similarity_thres: 0.74
+  max_reid_age_s: 5.0
+  max_age_frames: 45
+  min_hits: 2
+  iou_threshold: 0.25
+  trail_length: 60
+  kalman_process_noise: 0.03
+  kalman_measurement_noise: 0.15
+
+camera_geometry:
+  hfov_deg: 78.0
+  vfov_deg: 47.0
+  gimbal_pitch_deg: -35.0  # Negative = pitched downward below horizon
+  gimbal_yaw_offset_deg: 0.0
+  stabilized_gimbal: true  # Set false if camera is rigidly mounted to the quadcopter frame
+
+mavlink:
+  # Examples:
+  #   Windows SiK Telemetry Radio: "COM5" (baud: 57600)
+  #   Linux Telemetry / Companion UART: "/dev/ttyUSB0" or "/dev/ttyAMA0" (baud: 57600 or 921600)
+  #   ArduPilot SITL / Mission Planner UDP forward: "udp:127.0.0.1:14550"
+  connection_string: "udp:127.0.0.1:14550"
+  baud: 57600
+  source_system: 245
+  source_component: 191
+  telemetry_rate_hz: 8
+  heartbeat_timeout_s: 2.5
+  connect_timeout_s: 8.0
+  mock: false
+
+control:
+  # "yaw_only": rotates drone heading smoothly to keep locked person centered (safest demo mode)
+  # "yaw_and_position": bounded yaw rate + bounded body-frame horizontal velocity to hold standoff distance
+  mode: "yaw_only"
+  engage_on_start: false
+  require_guided_mode: true
+  command_rate_hz: 10.0
+
+  deadband_x: 0.06
+  deadband_y: 0.08
+  desired_norm_y: 0.05
+  desired_ground_distance_m: 18.0
+  desired_bbox_height_ratio: 0.18
+  use_geo_distance_hold: true
+
+  kp_yaw: 26.0
+  kd_yaw: 3.5
+  kp_forward_geo: 0.18
+  kp_forward_img: 2.2
+  kp_lateral: 0.45
+
+  # Hard safety limits enforced before every MAVLink transmission
+  max_yaw_rate_deg_s: 20.0
+  max_forward_speed_m_s: 1.5
+  max_lateral_speed_m_s: 1.0
+  max_accel_m_s2: 1.0
+  max_yaw_accel_deg_s2: 35.0
+  min_altitude_m: 2.5
+  max_altitude_m: 80.0
+  max_excursion_m: 50.0
+  min_gps_fix_type: 3
+  coasting_timeout_s: 1.5
+
+output:
+  output_dir: "outputs"
+  record_video: true
+  log_observations_csv: true
+  log_tracks_json: true
+  display_hud: true
